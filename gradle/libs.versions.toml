@@ -1,5 +1,5 @@
 [versions]
-project = "0.12.10-SNAPSHOT"
+project = "0.12.10-keto-SNAPSHOT" # feat/keto-authz only: revert before upstreaming
 gradle = "9.6.0"
 commonsLang3 = "3.18.0"
 glassfishJakartaEl = "4.0.2"
