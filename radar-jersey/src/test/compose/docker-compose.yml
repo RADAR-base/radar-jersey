@@ -1,0 +1,11 @@
+# Task 10 real-service test: docker compose -p kauth-t10-test -f <this file> up -d
+# radar.opl.ts is a copy of ManagementPortal feat/keto-authz radar-auth/src/main/resources/keto/radar.opl.ts
+services:
+  keto:
+    image: oryd/keto:v26.2.0
+    command: serve -c /etc/keto/keto.yml
+    volumes:
+      - ./keto:/etc/keto:ro
+    ports:
+      - "127.0.0.1:47220:4466"
+      - "127.0.0.1:47221:4467"

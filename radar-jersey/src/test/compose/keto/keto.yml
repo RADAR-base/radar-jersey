@@ -1,0 +1,8 @@
+dsn: memory
+limit:
+  max_read_depth: 10
+namespaces:
+  location: file:///etc/keto/radar.opl.ts
+serve:
+  read: {host: 0.0.0.0, port: 4466}
+  write: {host: 0.0.0.0, port: 4467}
