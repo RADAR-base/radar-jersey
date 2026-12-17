@@ -1,5 +1,6 @@
 package org.radarbase.jersey.auth.jwt
 
+import jakarta.inject.Singleton
 import kotlinx.coroutines.runBlocking
 import org.glassfish.jersey.internal.inject.AbstractBinder
 import org.glassfish.jersey.server.ApplicationHandler
@@ -8,6 +9,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertInstanceOf
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.radarbase.auth.authorization.AuthorizationBackend
@@ -16,10 +18,9 @@ import org.radarbase.auth.authorization.EntityDetails
 import org.radarbase.auth.authorization.MPAuthorizationOracle
 import org.radarbase.auth.authorization.Permission
 import org.radarbase.auth.authorization.ShadowAuthorizationOracle
-import org.radarbase.auth.keto.Ns
 import org.radarbase.auth.keto.KetoContainer
-import org.radarbase.auth.keto.KetoWriteClient
 import org.radarbase.auth.keto.KetoTupleProjector
+import org.radarbase.auth.keto.KetoWriteClient
 import org.radarbase.auth.keto.OrganizationFacts
 import org.radarbase.auth.keto.ProjectFacts
 import org.radarbase.auth.token.DataRadarToken
@@ -28,8 +29,6 @@ import org.radarbase.jersey.enhancer.RadarJerseyResourceEnhancer
 import org.radarbase.jersey.mock.MockProjectService
 import org.radarbase.jersey.service.ProjectService
 import org.testcontainers.DockerClientFactory
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import jakarta.inject.Singleton
 import java.time.Instant
 
 internal class AuthorizationOracleFactoryTest {
@@ -112,8 +111,12 @@ internal class AuthorizationOracleFactoryTest {
             val oracle = oracle(base.copy(authorizationBackend = AuthorizationBackend.KETO, ketoReadUrl = keto.readUrl))
             fun allowed(login: String) = runBlocking {
                 val token = DataRadarToken(
-                    roles = emptySet(), scopes = Permission.scopes().toSet(), grantType = "authorization_code",
-                    subject = login, username = login, clientId = "ManagementPortalapp",
+                    roles = emptySet(),
+                    scopes = Permission.scopes().toSet(),
+                    grantType = "authorization_code",
+                    subject = login,
+                    username = login,
+                    clientId = "ManagementPortalapp",
                     expiresAt = Instant.now().plusSeconds(3600),
                 )
                 oracle.hasPermission(token, Permission.PROJECT_READ, EntityDetails(project = "projA"))

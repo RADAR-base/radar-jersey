@@ -339,7 +339,10 @@ internal class AuthorizationBackendRealServiceTest {
                         peak = peak.mapValues { (k, v) -> maxOf(v, t.getValue(k)) }
                         Thread.sleep(25)
                     }
-                }.apply { isDaemon = true; start() }
+                }.apply {
+                    isDaemon = true
+                    start()
+                }
                 val (lat, wrong) = load(300, 16)
                 // a second batch right away: pile-up would show here
                 val (lat2, wrong2) = load(300, 16)
@@ -365,7 +368,10 @@ internal class AuthorizationBackendRealServiceTest {
     fun keto_hung() = failure(
         "hung",
         { docker("pause", container) },
-        { docker("unpause", container); waitReady() },
+        {
+            docker("unpause", container)
+            waitReady()
+        },
     )
 
     @Test
