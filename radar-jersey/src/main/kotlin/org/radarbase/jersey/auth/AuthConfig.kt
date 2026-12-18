@@ -10,6 +10,7 @@
 package org.radarbase.jersey.auth
 
 import com.fasterxml.jackson.annotation.JsonIgnore
+import org.radarbase.auth.authorization.AuthorizationBackend
 import org.radarbase.jersey.config.ConfigLoader.copyEnv
 import org.radarbase.jersey.config.ConfigLoader.copyOnChange
 import java.time.Duration
@@ -32,10 +33,29 @@ data class AuthConfig(
     /** Key password for the key alias in the p12 keystore. */
     val jwtKeystorePassword: String? = null,
     val jwksUrls: List<String> = emptyList(),
+    /** Where permission decisions come from: token roles (default), token roles with Keto in shadow, or Keto. */
+    val authorizationBackend: AuthorizationBackend = AuthorizationBackend.TOKEN,
+    /** Keto read API URL. Required if [authorizationBackend] is SHADOW or KETO. */
+    val ketoReadUrl: String? = null,
 ) {
-    fun withEnv(): AuthConfig = this
+    fun withEnv(env: (String?) -> String? = System::getenv): AuthConfig = this
         .copyOnChange(managementPortal, { it.withEnv() }) { copy(managementPortal = it) }
-        .copyEnv("AUTH_KEYSTORE_PASSWORD") { copy(jwtKeystorePassword = it) }
+        .copyEnv("AUTH_KEYSTORE_PASSWORD", env) { copy(jwtKeystorePassword = it) }
+        .copyEnv("AUTH_AUTHORIZATION_BACKEND", env) { copy(authorizationBackend = parseBackend(it)) }
+        .copyEnv("AUTH_KETO_READ_URL", env) { copy(ketoReadUrl = it) }
+
+    /** Fails at startup if Keto is selected without a read URL; never falls back to TOKEN. */
+    fun requireValidAuthorization() {
+        require(authorizationBackend == AuthorizationBackend.TOKEN || !ketoReadUrl.isNullOrBlank()) {
+            "Authorization backend $authorizationBackend needs ketoReadUrl (or AUTH_KETO_READ_URL)"
+        }
+    }
+
+    private fun parseBackend(value: String): AuthorizationBackend = try {
+        AuthorizationBackend.valueOf(value.trim().uppercase())
+    } catch (ex: IllegalArgumentException) {
+        throw IllegalArgumentException("AUTH_AUTHORIZATION_BACKEND must be one of ${AuthorizationBackend.entries}", ex)
+    }
 }
 
 data class MPConfig(

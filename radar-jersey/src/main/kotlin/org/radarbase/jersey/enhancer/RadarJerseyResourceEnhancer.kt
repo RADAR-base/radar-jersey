@@ -50,7 +50,8 @@ class RadarJerseyResourceEnhancer(
     }
 
     override fun AbstractBinder.enhance() {
-        bind(config.withEnv())
+        val config = config.withEnv().also { it.requireValidAuthorization() }
+        bind(config)
             .to(AuthConfig::class.java)
             .`in`(Singleton::class.java)
 

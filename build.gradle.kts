@@ -11,6 +11,7 @@ plugins {
 
 // Repository declaration used by Version Catalog Plugin.
 repositories {
+    mavenLocal() // feat/keto-authz only: radar-auth 3.1.0-keto-SNAPSHOT
     mavenCentral()
 }
 
@@ -22,6 +23,10 @@ radarRootProject {
 subprojects {
     apply(plugin = "org.radarbase.radar-kotlin")
     apply(plugin = "org.radarbase.radar-publishing")
+
+    repositories {
+        mavenLocal() // feat/keto-authz only
+    }
 
     // --- Vulnerability fixes start ---
     dependencies {

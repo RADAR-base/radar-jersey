@@ -45,6 +45,8 @@ dependencies {
     testRuntimeOnly(libs.jersey.test.container.grizzly)
     testImplementation(libs.hamcrest)
     testImplementation(libs.mockito.kotlin)
+    testImplementation(testFixtures(libs.radar.auth)) // KetoContainer (Testcontainers)
+    testCompileOnly("org.apache.logging.log4j:log4j-core:2.20.0") // log capture in AuthorizationBackendRealServiceTest; runtime classpath has it
 }
 
 java {
